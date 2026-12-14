@@ -32,7 +32,11 @@ def allowed_url(url):
             and parts.port in (None, 443)
             and not parts.username
             and not parts.password
-            and (host.endswith('.mzstatic.com') or host.endswith('.music.126.net'))
+            and (
+                host.endswith('.mzstatic.com')
+                or host.endswith('.music.126.net')
+                or (host == 'i.scdn.co' and parts.path.startswith('/image/'))
+            )
         )
     except ValueError:
         return False

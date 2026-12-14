@@ -68,6 +68,19 @@ def test_nomination_replay_and_original_evidence(conn):
     assert json.loads(row['a'])['sources'] == ['https://example.com/release/a']
 
 
+def test_spotify_only_for_unique_reviewed_track_without_other_links(conn):
+    url = 'https://open.spotify.com/track/' + 'a' * 22
+    _, fields = add(conn, a_sources=url + '\nhttps://example.org/evidence')
+    start(conn)
+    track = s.round_data(conn, DAY, now=NOW)['matches'][0]['a']
+    assert s.spotify_fallback(track) == url
+    assert not s.spotify_fallback(dict(track, checked_by='automatic'))
+    assert not s.spotify_fallback(dict(track, apple='https://music.apple.com/cn/song/1'))
+    assert not s.spotify_fallback(dict(track, sources=[url, url[:-1] + 'b']))
+    assert not s.spotify_fallback(dict(track, sources=[url.replace('.com/', '.com.invalid/')]))
+    assert not s.spotify_fallback(dict(track, sources=[url.replace('/track/', '/album/')]))
+
+
 def test_fifo_blocks_unreviewed_head_and_explicit_skip(conn):
     add(conn, ready=False)
     add(conn)

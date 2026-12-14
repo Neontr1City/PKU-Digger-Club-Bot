@@ -53,6 +53,18 @@ def url(value, domains=None):
     return value
 
 
+def spotify_fallback(track):
+    """A manually checked track URL can serve as the only listening link."""
+    if track.get('netease') or track.get('apple') or track.get('checked_by') != 'admin':
+        return ''
+    links = {
+        link
+        for link in track.get('sources', [])
+        if re.fullmatch(r'https://open\.spotify\.com/track/[A-Za-z0-9]{22}', link)
+    }
+    return links.pop() if len(links) == 1 else ''
+
+
 def track(form, side, review=False):
     result = {
         'artist': text(form.get(f'{side}_artist'), 160, True),

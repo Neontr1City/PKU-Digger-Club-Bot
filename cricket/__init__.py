@@ -29,6 +29,7 @@ from . import service as s
 def create_app(config=None):
     load_dotenv('.env.local')
     app = Flask(__name__)
+    app.add_template_filter(s.spotify_fallback, 'spotify_fallback')
     app.config.from_mapping(
         SECRET_KEY=os.getenv('SECRET_KEY'),
         ADMIN_PASSWORD=os.getenv('ADMIN_PASSWORD'),
